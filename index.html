@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0d0f12" />
+<title>Stretch menu</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Stretch" />
+<style>
+  :root{
+    --bg:#0d0f12; --panel:#15181d; --panel-2:#1b1f26; --line:#262b33;
+    --line-2:#333a44; --text:#e9edf2; --muted:#9aa4b1; --faint:#6b7480;
+    --accent:#7fd4c1; --accent-dim:#1e2b28;
+    --dyn:#e0b15a; --dyn-bg:#2a2413; --stat:#8ab6e0; --stat-bg:#16222e;
+    --soft:#c99ad4; --soft-bg:#241a2a; --mob:#8fce8a; --mob-bg:#182615;
+    --radius:14px;
+    --safe-b:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0;}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.5; -webkit-font-smoothing:antialiased;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  }
+  .wrap{max-width:640px; margin:0 auto; padding:0 16px 48px;}
+
+  header{padding:20px 0 12px; position:sticky; top:0; background:linear-gradient(var(--bg) 78%, transparent); z-index:20;}
+  .brand{display:flex; align-items:baseline; justify-content:space-between; gap:12px;}
+  .brand h1{font-size:20px; font-weight:600; letter-spacing:.02em; margin:0;}
+  .brand .tag{font-size:12px; color:var(--faint); white-space:nowrap;}
+
+  /* situation chips */
+  nav.sit{display:flex; gap:8px; overflow-x:auto; padding:12px 0 6px; margin:0 -16px; padding-left:16px; padding-right:16px; scrollbar-width:none;}
+  nav.sit::-webkit-scrollbar{display:none;}
+  .chip{
+    flex:0 0 auto; font-size:14px; padding:9px 15px; border-radius:999px;
+    border:1px solid var(--line); background:var(--panel); color:var(--muted);
+    cursor:pointer; white-space:nowrap; transition:.12s; font-weight:500;
+  }
+  .chip:active{transform:scale(.96);}
+  .chip.on{background:var(--accent); color:#06110e; border-color:var(--accent); font-weight:600;}
+
+  .lead{font-size:14px; color:var(--muted); padding:12px 2px 6px;}
+  .lead b{color:var(--text); font-weight:600;}
+
+  /* filters (All view) */
+  .filters{display:none; gap:8px; flex-wrap:wrap; padding:6px 0 4px;}
+  .filters.show{display:flex;}
+  .filters input, .filters select{
+    background:var(--panel); color:var(--text); border:1px solid var(--line);
+    border-radius:10px; padding:9px 11px; font-size:14px; font-family:inherit;
+  }
+  .filters input{flex:1 1 100%;}
+  .filters select{flex:1 1 46%; -webkit-appearance:none; appearance:none;}
+
+  .count{font-size:12px; color:var(--faint); padding:8px 2px 2px;}
+
+  /* cards */
+  ul.list{list-style:none; margin:8px 0 0; padding:0; display:flex; flex-direction:column; gap:10px;}
+  .card{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:14px 15px; cursor:pointer; transition:border-color .12s;
+  }
+  .card:active{border-color:var(--line-2);}
+  .card.done{opacity:.5;}
+  .card.done .name{text-decoration:line-through;}
+  .top{display:flex; align-items:flex-start; gap:12px;}
+  .check{
+    flex:0 0 auto; width:24px; height:24px; border-radius:50%; margin-top:1px;
+    border:1.5px solid var(--line-2); background:transparent; color:transparent;
+    display:flex; align-items:center; justify-content:center; font-size:14px; transition:.12s;
+  }
+  .card.done .check{background:var(--accent); border-color:var(--accent); color:#06110e;}
+  .body{flex:1 1 auto; min-width:0;}
+  .name{font-size:16px; font-weight:600; margin:0 0 3px;}
+  .meta{font-size:13px; color:var(--muted); margin:0;}
+  .meta .dot{color:var(--faint); margin:0 6px;}
+  .badge{
+    flex:0 0 auto; font-size:10.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase;
+    padding:3px 8px; border-radius:999px; margin-top:2px;
+  }
+  .badge.dynamic{color:var(--dyn); background:var(--dyn-bg);}
+  .badge.static{color:var(--stat); background:var(--stat-bg);}
+  .badge.soft{color:var(--soft); background:var(--soft-bg);}
+  .badge.mobility{color:var(--mob); background:var(--mob-bg);}
+  .tool{display:flex; align-items:center; gap:7px; font-size:12.5px; color:var(--faint); margin-top:8px;}
+  .tool svg{flex:0 0 auto; width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:1.7;}
+  .cue{
+    max-height:0; overflow:hidden; transition:max-height .22s ease;
+    font-size:13.5px; color:var(--muted); border-top:1px solid transparent;
+  }
+  .card.open .cue{max-height:220px; border-top-color:var(--line); margin-top:11px; padding-top:11px;}
+
+  .empty{text-align:center; color:var(--faint); font-size:14px; padding:40px 0;}
+
+  footer{padding:26px 2px calc(20px + var(--safe-b)); display:flex; align-items:center; justify-content:space-between; gap:12px;}
+  .reset{background:none; border:none; color:var(--faint); font-size:13px; cursor:pointer; padding:6px 0; text-decoration:underline; text-underline-offset:3px;}
+  footer .note{font-size:11.5px; color:var(--faint); text-align:right; line-height:1.5;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>Stretch menu</h1>
+    </div>
+    <nav class="sit" id="sit"></nav>
+    <div class="lead" id="lead"></div>
+    <div class="filters" id="filters">
+      <input type="search" id="q" placeholder="Search stretches…" autocomplete="off" />
+      <select id="fArea"></select>
+      <select id="fTool"></select>
+    </div>
+  </header>
+
+  <div class="count" id="count"></div>
+  <ul class="list" id="list"></ul>
+
+  <footer>
+    <button class="reset" id="reset">Clear checkmarks</button>
+  </footer>
+</div>
+
+<script>
+/* ---- tools (label + tiny inline icon path) ---- */
+const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18M12 3v18"/></svg>';
+
+/* ---- situations ---- */
+const SITS = [
+  {id:"desk-car",   label:"Desk / car reset", lead:"Undo the sitting, driving, and screen posture. Mostly gentle static holds — <b>hold each 30–60s, breathe.</b>"},
+  {id:"pre-hike",   label:"Pre-hike warmup",  lead:"<b>Dynamic</b> movements to wake up hips, ankles, and shoulders before a loaded climb. Move slow, ~10 reps each — don't hold."},
+  {id:"post-hike",  label:"Post-hike recovery", lead:"Static holds and tool work for hips, calves, and glutes after elevation under a pack. <b>Hold, don't bounce.</b>"},
+  {id:"pre-climb",  label:"Climb / boulder warmup", lead:"<b>Dynamic</b> prep for wrists, fingers, shoulders, and deep hips before pulling on. Warm the tendons before loading them."},
+  {id:"post-climb", label:"Climb recovery",   lead:"Lengthen forearms, fingers, shoulders, and lats after a session. Balance all that pulling."},
+  {id:"full-reset", label:"Full reset",       lead:"Head-to-toe, ~15 min. A bit of everything for a rest day or a stiff morning."},
+];
+
+/* ---- stretches ----
+   type: dynamic | static | soft (tool work) | mobility
+   sits: which situation menus it appears in (ordered by array position within each) */
+const S = [
+  {n:"Standing hip flexor (couch stretch)", area:"Hips", type:"static", time:"90s / side", tool:"Pso-Rite on psoas first (optional)",
+   cue:"Rear knee down, tuck the tailbone under and squeeze that glute — the stretch should be in the front of the hip, not the low back. This is the single most useful one for a sitter.", sits:["desk-car","post-hike","full-reset"]},
+  {n:"Doorway pec stretch", area:"Chest / shoulders", type:"static", time:"45s / side", tool:"",
+   cue:"Forearm on the frame at ~90°, step through and rotate the chest away. Opens up the rounded-forward posture from phones and pack straps.", sits:["desk-car","post-climb"]},
+  {n:"Thoracic extension", area:"Upper back", type:"static", time:"5 slow breaths", tool:"Drape over yoga wheel (or foam roller)",
+   cue:"Wheel under the mid-back, support your head, let the upper spine drape backward over it. Roll it up and down a couple inches to find the stiff segments.", sits:["desk-car","post-hike","full-reset"]},
+  {n:"Cat–cow", area:"Spine", type:"mobility", time:"8–10 reps", tool:"",
+   cue:"On all fours, alternate arching and rounding the whole spine with your breath. Un-sticks everything from neck to low back.", sits:["desk-car","pre-hike","full-reset"]},
+  {n:"Chin tuck + upper trap stretch", area:"Neck", type:"static", time:"30s / side", tool:"",
+   cue:"Gently draw the chin straight back (make a double chin), then ease the ear toward the shoulder. Counters the forward head from looking down.", sits:["desk-car"]},
+  {n:"Wrist flexor + extensor stretch", area:"Wrists / forearms", type:"static", time:"30s each way", tool:"",
+   cue:"Arm straight out, gently pull the fingers back, then down. From the same reading/phone/typing posture that feeds climbing overuse.", sits:["desk-car","pre-climb","post-climb"]},
+  {n:"Seated figure-4 glute", area:"Glutes", type:"static", time:"60s / side", tool:"Racquetball under the glute for a trigger point",
+   cue:"Ankle over opposite knee, hinge forward with a flat back. Sit the racquetball under the meat of the glute first if it's cranky.", sits:["desk-car","post-hike","full-reset"]},
+  {n:"Standing forward fold", area:"Hamstrings", type:"static", time:"45s", tool:"",
+   cue:"Soft knees, hinge from the hips and let the head hang heavy. Don't force the knees straight — length comes over the hold.", sits:["desk-car","post-hike"]},
+
+  {n:"Leg swings — front to back", area:"Hips", type:"dynamic", time:"12 / side", tool:"",
+   cue:"Hold something for balance, swing one leg forward and back, relaxed and controlled. Opens the hips in the plane you hike in.", sits:["pre-hike","full-reset"]},
+  {n:"Leg swings — lateral", area:"Hips / adductors", type:"dynamic", time:"12 / side", tool:"",
+   cue:"Swing the same leg side to side across your body. Preps the inner thigh and hip for uneven trail and side-stepping.", sits:["pre-hike","pre-climb"]},
+  {n:"World's greatest stretch", area:"Full lower + T-spine", type:"dynamic", time:"5 / side", tool:"",
+   cue:"Deep lunge, drop the back knee, drive the same-side elbow toward the floor, then rotate that arm to the sky. The best single warmup movement there is.", sits:["pre-hike","pre-climb","full-reset"]},
+  {n:"Ankle circles + calf pumps", area:"Ankles", type:"mobility", time:"10 each way", tool:"",
+   cue:"Circle each ankle both directions, then pump the calves. Cheap insurance for steep descents under load.", sits:["pre-hike"]},
+  {n:"90-90 hip switches", area:"Hips", type:"mobility", time:"10 reps", tool:"",
+   cue:"Seated, both knees bent 90°, rotate both legs side to side keeping the feet light. Deep internal + external hip rotation.", sits:["pre-hike","pre-climb","full-reset"]},
+  {n:"Glute bridges", area:"Glutes", type:"dynamic", time:"12 reps", tool:"",
+   cue:"On your back, drive through the heels and squeeze at the top. Wakes the glutes so they carry the pack instead of your low back.", sits:["pre-hike"]},
+  {n:"Arm circles + band pull-aparts", area:"Shoulders", type:"dynamic", time:"12 reps", tool:"Resistance band (optional)",
+   cue:"Big slow arm circles, then pull a band apart at chest height. Preps the shoulders for hours of strap pressure.", sits:["pre-hike","pre-climb"]},
+  {n:"Bodyweight squats to depth", area:"Hips / knees", type:"dynamic", time:"10 reps", tool:"",
+   cue:"Sink slowly into a full squat and stand. Greases the knees and hips before you demand end-range from them.", sits:["pre-hike","pre-climb"]},
+
+  {n:"Standing calf + soleus", area:"Calves", type:"static", time:"45s each", tool:"Resistance strap around the forefoot",
+   cue:"Back leg straight for the calf, then bend that knee for the deeper soleus. Loop a strap around the forefoot if you're seated.", sits:["post-hike","full-reset"]},
+  {n:"Foam roll — quads", area:"Quads", type:"soft", time:"60s / leg", tool:"Foam roller",
+   cue:"Roll slowly from hip to knee; pause and breathe on the tender spots rather than grinding fast.", sits:["post-hike"]},
+  {n:"Foam roll — IT band / TFL", area:"Lateral thigh", type:"soft", time:"45s / leg", tool:"Foam roller",
+   cue:"Work the outer thigh and especially the TFL (front of the hip bone) where it actually originates. Descents light this up.", sits:["post-hike"]},
+  {n:"Racquetball — plantar foot roll", area:"Feet", type:"soft", time:"60s / foot", tool:"Racquetball",
+   cue:"Roll the whole sole under bodyweight, digging into the arch. Resets tired feet after miles under a pack.", sits:["post-hike","full-reset"]},
+  {n:"Seated hamstring stretch", area:"Hamstrings", type:"static", time:"60s / side", tool:"Resistance strap over the foot",
+   cue:"Leg long, loop the strap over the foot and hinge from the hip with a flat back. Strap lets you relax into it.", sits:["post-hike","full-reset"]},
+  {n:"Knees-to-chest + spinal twist", area:"Low back", type:"static", time:"45s / side", tool:"",
+   cue:"Hug both knees, then drop them to one side with arms wide for a gentle twist. Decompresses the low back after loaded miles.", sits:["post-hike","desk-car","full-reset"]},
+
+  {n:"Wrist circles + prayer stretch", area:"Wrists", type:"mobility", time:"10 + 30s", tool:"",
+   cue:"Circle the wrists, then press palms together (prayer) and lower the hands; flip for reverse prayer. Warm the joint before crimping.", sits:["pre-climb","post-climb"]},
+  {n:"Finger tendon glides", area:"Fingers", type:"mobility", time:"8 reps", tool:"",
+   cue:"Cycle the fingers through straight → hook → fist → straight. Circulates blood through the tendons before you load them — do these before hard pulls.", sits:["pre-climb"]},
+  {n:"Band shoulder external rotation", area:"Rotator cuff", type:"dynamic", time:"12 / side", tool:"Resistance band",
+   cue:"Elbow pinned to your side, rotate the forearm out against the band. Preps and protects the shoulder for overhead loading.", sits:["pre-climb"]},
+  {n:"Scapular push-ups + cat-cow", area:"Scapula", type:"mobility", time:"10 reps", tool:"",
+   cue:"In a plank, let the chest sink between the shoulder blades, then push the upper back to the ceiling. Owns the scap positions climbing demands.", sits:["pre-climb"]},
+  {n:"Deep squat hip opener", area:"Hips", type:"mobility", time:"60s", tool:"",
+   cue:"Sit into a deep squat, elbows inside the knees pressing them wide, chest tall. The high-step / heel-hook position.", sits:["pre-climb","full-reset"]},
+  {n:"Thoracic rotations", area:"T-spine", type:"mobility", time:"8 / side", tool:"",
+   cue:"On all fours, hand behind the head, rotate the elbow down and then open to the sky. Rotation for reaching across on the wall.", sits:["pre-climb","post-climb"]},
+
+  {n:"Forearm flexor + extensor stretch", area:"Forearms", type:"static", time:"30s each", tool:"Theragun the forearm flexors after",
+   cue:"Arm straight, pull the fingers back for the flexors, then tuck the wrist under for the extensors. The antidote to a full session of crimping.", sits:["post-climb","full-reset"]},
+  {n:"Finger extension", area:"Fingers", type:"static", time:"30s", tool:"Rubber band around the fingertips (optional)",
+   cue:"Open the fingers against a band, or just splay them wide and hold. Trains the antagonists that pulling never touches.", sits:["post-climb"]},
+  {n:"Overhead lat + side bend", area:"Lats", type:"static", time:"40s / side", tool:"",
+   cue:"Reach one arm overhead, side-bend away and let the ribs open. Long lats after a session of hanging and pulling.", sits:["post-climb","full-reset"]},
+  {n:"Overhead tricep stretch", area:"Triceps / shoulders", type:"static", time:"30s / side", tool:"",
+   cue:"Hand behind the neck, gently ease the elbow back overhead. Loosens the back of the arm and the shoulder.", sits:["post-climb"]},
+];
+
+/* ---- state ---- */
+let current = SITS[0].id;   // default menu
+const DONE_KEY = "stretchmenu.done.v1";
+let done = new Set(JSON.parse(localStorage.getItem(DONE_KEY) || "[]"));
+const saveDone = () => localStorage.setItem(DONE_KEY, JSON.stringify([...done]));
+
+/* ---- build situation chips + All ---- */
+const nav = document.getElementById("sit");
+[...SITS, {id:"all", label:"All stretches"}].forEach(s=>{
+  const b = document.createElement("button");
+  b.className = "chip" + (s.id===current ? " on":"");
+  b.textContent = s.label;
+  b.dataset.id = s.id;
+  b.onclick = () => { current = s.id; render(); nav.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on", c.dataset.id===current)); };
+  nav.appendChild(b);
+});
+
+/* ---- filter dropdowns (All view) ---- */
+const fArea = document.getElementById("fArea");
+const fTool = document.getElementById("fTool");
+const q = document.getElementById("q");
+const areas = [...new Set(S.map(s=>s.area))].sort();
+const TOOLS = ["Foam roller","Racquetball","Resistance strap","Resistance band","Pso-Rite","Yoga wheel","Theragun"];
+fArea.innerHTML = '<option value="">All areas</option>' + areas.map(a=>`<option>${a}</option>`).join("");
+fTool.innerHTML = '<option value="">Any tool</option>' + TOOLS.map(t=>`<option>${t}</option>`).join("");
+[q,fArea,fTool].forEach(el=>el.addEventListener("input", render));
+
+/* ---- render ---- */
+const list = document.getElementById("list");
+const lead = document.getElementById("lead");
+const filters = document.getElementById("filters");
+const countEl = document.getElementById("count");
+
+function itemsFor(){
+  if(current==="all"){
+    let items = S.slice().sort((a,b)=> a.area.localeCompare(b.area) || a.n.localeCompare(b.n));
+    const term = q.value.trim().toLowerCase();
+    if(term) items = items.filter(s=> (s.n+" "+s.area+" "+s.cue+" "+s.tool).toLowerCase().includes(term));
+    if(fArea.value) items = items.filter(s=> s.area===fArea.value);
+    if(fTool.value) items = items.filter(s=> s.tool.toLowerCase().includes(fTool.value.toLowerCase()));
+    return items;
+  }
+  return S.filter(s=> s.sits.includes(current));
+}
+
+function render(){
+  const isAll = current==="all";
+  filters.classList.toggle("show", isAll);
+  if(isAll){ lead.style.display="none"; }
+  else {
+    lead.style.display="block";
+    lead.innerHTML = SITS.find(s=>s.id===current).lead;
+  }
+  const items = itemsFor();
+  countEl.textContent = items.length ? `${items.length} stretch${items.length>1?"es":""}${isAll?"":" · in order"}` : "";
+  list.innerHTML = "";
+  if(!items.length){
+    list.innerHTML = '<li class="empty">No stretches match. Try clearing the filters.</li>';
+    return;
+  }
+  items.forEach(s=>{
+    const li = document.createElement("li");
+    const isDone = done.has(s.n);
+    li.className = "card" + (isDone?" done":"");
+    li.innerHTML = `
+      <div class="top">
+        <button class="check" aria-label="Mark done">&#10003;</button>
+        <div class="body">
+          <p class="name">${s.n}</p>
+          <p class="meta">${s.area}<span class="dot">&middot;</span>${s.time}</p>
+          ${s.tool ? `<div class="tool">${ICON}<span>${s.tool}</span></div>` : ""}
+        </div>
+        <span class="badge ${s.type}">${s.type==="soft"?"tool":s.type}</span>
+      </div>
+      <div class="cue">${s.cue}</div>`;
+    // tap card = expand cue
+    li.addEventListener("click", ()=> li.classList.toggle("open"));
+    // tap check = toggle done (don't expand)
+    li.querySelector(".check").addEventListener("click", (e)=>{
+      e.stopPropagation();
+      if(done.has(s.n)) done.delete(s.n); else done.add(s.n);
+      saveDone(); li.classList.toggle("done");
+    });
+    list.appendChild(li);
+  });
+}
+
+document.getElementById("reset").onclick = ()=>{ done.clear(); saveDone(); render(); };
+
+render();
+
+/* ---- PWA ---- */
+if("serviceWorker" in navigator){
+  window.addEventListener("load", ()=> navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>
