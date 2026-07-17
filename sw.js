@@ -1,4 +1,4 @@
-const CACHE = "stretch-menu-v1";
+const CACHE = "stretch-menu-v2";
 const ASSETS = [
   "./",
   "./index.html",
@@ -19,11 +19,28 @@ self.addEventListener("activate", (e) => {
   );
 });
 
-// Cache-first for our own assets, network fallback. Everything is local, so this
-// makes the app fully usable offline (on the trail, in the car, etc.).
+// Network-first for the page itself (HTML), so edits show up as soon as you're
+// online; falls back to the cached copy when there's no signal (on the trail).
+// Cache-first for the static assets — they rarely change and load instantly.
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
+  const isHTML = e.request.mode === "navigate" ||
+    (e.request.headers.get("accept") || "").includes("text/html");
+
+  if (isHTML) {
+    e.respondWith(
+      fetch(e.request)
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(e.request, copy));
+          return res;
+        })
+        .catch(() => caches.match(e.request).then((hit) => hit || caches.match("./index.html")))
+    );
+    return;
+  }
+
   e.respondWith(
-    caches.match(e.request).then((hit) => hit || fetch(e.request).catch(() => caches.match("./index.html")))
+    caches.match(e.request).then((hit) => hit || fetch(e.request))
   );
 });
