@@ -46,6 +46,7 @@
   }
   .chip:active{transform:scale(.96);}
   .chip.on{background:var(--accent); color:#06110e; border-color:var(--accent); font-weight:600;}
+  .navdiv{flex:0 0 auto; align-self:stretch; width:1px; background:var(--line-2); margin:6px 3px;}
 
   .lead{font-size:14px; color:var(--muted); padding:12px 2px 6px;}
   .lead b{color:var(--text); font-weight:600;}
@@ -142,6 +143,19 @@ const SITS = [
   {id:"full-reset", label:"Full reset",       lead:"Head-to-toe, ~15 min. A bit of everything for a rest day or a stiff morning."},
 ];
 
+/* ---- body-focus sessions ----
+   A curated, ordered routine for one joint. Works the joint AND the structures
+   above and below it (regional interdependence), not just the joint in isolation.
+   Membership + order come from `pick` (stretch names, in sequence). */
+const FOCUS = [
+  {id:"ankles", label:"Ankles",
+   lead:"Free the ankle by working the joint plus the <b>calf above and foot below</b> it — that's how you actually open it up. For steep descents and deep squats.",
+   pick:["Ankle circles + calf pumps","Downward dog calf pedal","Knee-to-wall ankle mobilization","Standing calf + soleus","Deep squat hip opener","Racquetball — plantar foot roll"]},
+  {id:"knees", label:"Knees",
+   lead:"The knee doesn't stretch on its own — you free it by working the <b>quads, hamstrings, calves, and hips</b> around it. For loaded descents and long climbs.",
+   pick:["Bodyweight squats to depth","Standing quad stretch","Standing hip flexor (couch stretch)","Seated hamstring stretch","Foam roll — IT band / TFL","Standing calf + soleus","Knee-to-wall ankle mobilization"]},
+];
+
 /* ---- stretches ----
    type: dynamic | static | soft (tool work) | mobility
    sits: which situation menus it appears in (ordered by array position within each) */
@@ -171,6 +185,10 @@ const S = [
    cue:"Deep lunge, drop the back knee, drive the same-side elbow toward the floor, then rotate that arm to the sky. The best single warmup movement there is.", sits:["pre-hike","pre-climb","full-reset"]},
   {n:"Ankle circles + calf pumps", area:"Ankles", type:"mobility", time:"10 each way", tool:"",
    cue:"Circle each ankle both directions, then pump the calves. Cheap insurance for steep descents under load.", sits:["pre-hike"]},
+  {n:"Downward dog calf pedal", area:"Calves / ankles", type:"dynamic", time:"10 / side", tool:"",
+   cue:"In a downward dog, pedal the heels toward the floor one at a time. Warms the calf and ankle through the full range before you load them.", sits:["pre-hike"]},
+  {n:"Knee-to-wall ankle mobilization", area:"Ankles", type:"mobility", time:"10 / side", tool:"",
+   cue:"Foot a few inches from a wall, drive the knee forward past the toes to touch the wall without the heel lifting. Back the foot up until it's just barely reachable. The key drill for descents and deep squats.", sits:["pre-hike"]},
   {n:"90-90 hip switches", area:"Hips", type:"mobility", time:"10 reps", tool:"",
    cue:"Seated, both knees bent 90°, rotate both legs side to side keeping the feet light. Deep internal + external hip rotation.", sits:["pre-hike","pre-climb","full-reset"]},
   {n:"Glute bridges", area:"Glutes", type:"dynamic", time:"12 reps", tool:"",
@@ -184,6 +202,8 @@ const S = [
    cue:"Back leg straight for the calf, then bend that knee for the deeper soleus. Loop a strap around the forefoot if you're seated.", sits:["post-hike","full-reset"]},
   {n:"Foam roll — quads", area:"Quads", type:"soft", time:"60s / leg", tool:"Foam roller",
    cue:"Roll slowly from hip to knee; pause and breathe on the tender spots rather than grinding fast.", sits:["post-hike"]},
+  {n:"Standing quad stretch", area:"Quads", type:"static", time:"45s / side", tool:"",
+   cue:"Grab the ankle behind you, knees together, push the hips forward. Keep the pelvis tucked so it's the quad stretching, not the low back. The couch stretch is the deeper version of this.", sits:["post-hike"]},
   {n:"Foam roll — IT band / TFL", area:"Lateral thigh", type:"soft", time:"45s / leg", tool:"Foam roller",
    cue:"Work the outer thigh and especially the TFL (front of the hip bone) where it actually originates. Descents light this up.", sits:["post-hike"]},
   {n:"Racquetball — plantar foot roll", area:"Feet", type:"soft", time:"60s / foot", tool:"Racquetball",
@@ -216,15 +236,27 @@ const S = [
    cue:"Hand behind the neck, gently ease the elbow back overhead. Loosens the back of the arm and the shoulder.", sits:["post-climb"]},
 ];
 
+/* ---- lookups ---- */
+const SECTIONS = [...SITS, ...FOCUS];          // everything with a lead / pick
+const BY_NAME = Object.fromEntries(S.map(s => [s.n, s]));
+
 /* ---- state ---- */
 let current = SITS[0].id;   // default menu
 const DONE_KEY = "stretchmenu.done.v1";
 let done = new Set(JSON.parse(localStorage.getItem(DONE_KEY) || "[]"));
 const saveDone = () => localStorage.setItem(DONE_KEY, JSON.stringify([...done]));
 
-/* ---- build situation chips + All ---- */
+/* ---- build chips: situations | body-focus | All ---- */
 const nav = document.getElementById("sit");
-[...SITS, {id:"all", label:"All stretches"}].forEach(s=>{
+const NAV_ITEMS = [...SITS, {divider:true}, ...FOCUS, {id:"all", label:"All stretches"}];
+NAV_ITEMS.forEach(s=>{
+  if(s.divider){
+    const d = document.createElement("span");
+    d.className = "navdiv";
+    d.setAttribute("aria-hidden","true");
+    nav.appendChild(d);
+    return;
+  }
   const b = document.createElement("button");
   b.className = "chip" + (s.id===current ? " on":"");
   b.textContent = s.label;
@@ -258,6 +290,8 @@ function itemsFor(){
     if(fTool.value) items = items.filter(s=> s.tool.toLowerCase().includes(fTool.value.toLowerCase()));
     return items;
   }
+  const sec = SECTIONS.find(s=> s.id===current);
+  if(sec && sec.pick) return sec.pick.map(n=> BY_NAME[n]).filter(Boolean);   // curated order
   return S.filter(s=> s.sits.includes(current));
 }
 
@@ -267,7 +301,7 @@ function render(){
   if(isAll){ lead.style.display="none"; }
   else {
     lead.style.display="block";
-    lead.innerHTML = SITS.find(s=>s.id===current).lead;
+    lead.innerHTML = SECTIONS.find(s=>s.id===current).lead;
   }
   const items = itemsFor();
   countEl.textContent = items.length ? `${items.length} stretch${items.length>1?"es":""}${isAll?"":" · in order"}` : "";
