@@ -149,6 +149,9 @@ const SITS = [
    above and below it (regional interdependence), not just the joint in isolation.
    Membership + order come from `pick` (stretch names, in sequence). */
 const FOCUS = [
+  {id:"feet", label:"Feet",
+   lead:"The foundation for every loaded mile. Wake up the <b>toes, arch, and plantar fascia</b>, plus the ankle and calf that drive them. For long descents and time under a pack.",
+   pick:["Ankle circles + calf pumps","Kneeling toe stretch","Toe + big-toe extension","Knee-to-wall ankle mobilization","Standing calf + soleus","Racquetball — plantar foot roll"]},
   {id:"ankles", label:"Ankles",
    lead:"Free the ankle by working the joint plus the <b>calf above and foot below</b> it — that's how you actually open it up. For steep descents and deep squats.",
    pick:["Ankle circles + calf pumps","Downward dog calf pedal","Knee-to-wall ankle mobilization","Standing calf + soleus","Deep squat hip opener","Racquetball — plantar foot roll"]},
@@ -161,6 +164,9 @@ const FOCUS = [
   {id:"shoulders", label:"Shoulders",
    lead:"Free the shoulder by first mobilizing the <b>thoracic spine and scapula</b> it rides on, then the cuff, chest, and lats around it. For pulling, hanging, and pack straps.",
    pick:["Arm circles + band pull-aparts","Thoracic extension","Thoracic rotations","Band shoulder external rotation","Cross-body shoulder stretch","Doorway pec stretch","Overhead lat + side bend"]},
+  {id:"neck", label:"Neck / upper back",
+   lead:"Undo the forward-head, rounded-shoulder posture from phones, driving, and reading. Free the <b>thoracic spine below</b> and the neck itself, then release the base of the skull.",
+   pick:["Cat–cow","Thoracic extension","Thoracic rotations","Doorway pec stretch","Chin tuck + upper trap stretch","Levator scapulae stretch","Suboccipital release"]},
 ];
 
 /* ---- stretches ----
@@ -177,6 +183,10 @@ const S = [
    cue:"On all fours, alternate arching and rounding the whole spine with your breath. Un-sticks everything from neck to low back.", sits:["desk-car","pre-hike","full-reset"]},
   {n:"Chin tuck + upper trap stretch", area:"Neck", type:"static", time:"30s / side", tool:"",
    cue:"Gently draw the chin straight back (make a double chin), then ease the ear toward the shoulder. Counters the forward head from looking down.", sits:["desk-car"]},
+  {n:"Levator scapulae stretch", area:"Neck", type:"static", time:"30s / side", tool:"",
+   cue:"Turn your head about 45° toward your armpit and nod down, adding a light pull with the same-side hand. Targets the ropey muscle that tightens from forward-head posture.", sits:["desk-car"]},
+  {n:"Suboccipital release", area:"Neck", type:"soft", time:"60s", tool:"Racquetball (or two balls at the base of the skull)",
+   cue:"Lie on your back and rest the base of your skull on a ball — or two, one either side of the spine. Let the head's weight sink in, then small slow nods. Melts the tension headaches from screens and driving.", sits:["desk-car"]},
   {n:"Wrist flexor + extensor stretch", area:"Wrists / forearms", type:"static", time:"30s each way", tool:"",
    cue:"Arm straight out, gently pull the fingers back, then down. From the same reading/phone/typing posture that feeds climbing overuse.", sits:["desk-car","pre-climb","post-climb"]},
   {n:"Seated figure-4 glute", area:"Glutes", type:"static", time:"60s / side", tool:"Racquetball under the glute for a trigger point",
@@ -217,6 +227,10 @@ const S = [
    cue:"Work the outer thigh and especially the TFL (front of the hip bone) where it actually originates. Descents light this up.", sits:["post-hike"]},
   {n:"Racquetball — plantar foot roll", area:"Feet", type:"soft", time:"60s / foot", tool:"Racquetball",
    cue:"Roll the whole sole under bodyweight, digging into the arch. Resets tired feet after miles under a pack.", sits:["post-hike","full-reset"]},
+  {n:"Kneeling toe stretch", area:"Feet", type:"static", time:"45s", tool:"",
+   cue:"Kneel with your toes tucked under and sit your hips back toward your heels. Stretches the sole and the toe flexors that fatigue under a loaded pack.", sits:["post-hike"]},
+  {n:"Toe + big-toe extension", area:"Feet", type:"static", time:"30s / side", tool:"",
+   cue:"Plant the ball of the foot with toes up against a wall and lean in, or pull the big toe back by hand. Frees the big toe and plantar fascia for push-off — key for descents and long miles.", sits:["post-hike"]},
   {n:"Seated hamstring stretch", area:"Hamstrings", type:"static", time:"60s / side", tool:"Resistance strap over the foot",
    cue:"Leg long, loop the strap over the foot and hinge from the hip with a flat back. Strap lets you relax into it.", sits:["post-hike","full-reset"]},
   {n:"Pigeon pose", area:"Glutes / hips", type:"static", time:"60s / side", tool:"",
